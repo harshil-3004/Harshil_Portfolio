@@ -1,0 +1,92 @@
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import SmoothScroll from './components/shared/SmoothScroll';
+import GrainOverlay from './components/shared/GrainOverlay';
+import CustomCursor from './components/shared/CustomCursor';
+import IntroAnimation from './components/intro/IntroAnimation';
+import Navbar from './components/navigation/Navbar';
+import ScrollProgress from './components/navigation/ScrollProgress';
+import ChapterNav from './components/navigation/ChapterNav';
+import useActiveChapter from './hooks/useActiveChapter';
+import Hero from './components/hero/Hero';
+import Origin from './components/chapters/origin/Origin';
+import Mind from './components/chapters/mind/Mind';
+import Archive from './components/chapters/archive/Archive';
+import Work from './components/chapters/work/Work';
+import Contact from './components/contact/Contact';
+
+const UniverseCanvas = lazy(() => import('./components/three/UniverseCanvas'));
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function App() {
+  const activeChapter = useActiveChapter();
+  const [introDone, setIntroDone] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('ha_intro_seen') === 'true';
+  });
+  const [introPhase, setIntroPhase] = useState(() =>
+    introDone ? 'done' : 'writing'
+  );
+
+  useEffect(() => {
+    if (introDone) {
+      ScrollTrigger.refresh();
+    }
+  }, [introDone]);
+
+  const handlePhaseChange = useCallback((nextPhase) => {
+    setIntroPhase(nextPhase);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    sessionStorage.setItem('ha_intro_seen', 'true');
+    setIntroPhase('done');
+    setIntroDone(true);
+  }, []);
+
+  return (
+    <>
+      <Helmet>
+        <html lang="en" />
+        <title>Harshil Antala — Full Stack Developer</title>
+        <meta
+          name="description"
+          content="Harshil Antala — Developer by profession. Creator by instinct. Portfolio exploring full-stack engineering across React, Node.js, Express.js, and MongoDB."
+        />
+      </Helmet>
+
+      <Suspense fallback={null}>
+        <UniverseCanvas />
+      </Suspense>
+
+      {!introDone && (
+        <IntroAnimation
+          onPhaseChange={handlePhaseChange}
+          onComplete={handleIntroComplete}
+        />
+      )}
+
+      <SmoothScroll>
+        {introDone && <GrainOverlay />}
+        <CustomCursor />
+        <ScrollProgress />
+        <Navbar activeChapter={activeChapter} />
+        <ChapterNav activeChapter={activeChapter} />
+
+        <main>
+          <Hero introPhase={introPhase} />
+          <Origin />
+          <Mind />
+          <Archive />
+          <Work />
+        </main>
+
+        <Contact />
+      </SmoothScroll>
+    </>
+  );
+}

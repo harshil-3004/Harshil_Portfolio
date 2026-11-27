@@ -1,0 +1,318 @@
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════
+   HARSHIL ANTALA — ART-DIRECTED DESIGN SYSTEM
+   ══════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Base Obsidian & Chrome ── */
+  --color-black: #080808;
+  --color-near-black: #101010;
+  --color-dark: #181818;
+  --color-dark-mid: #222222;
+  --color-mid: #2c2c2c;
+  --color-gray: #737373;
+  --color-silver: #a3a3a3;
+  --color-chrome: #d4d4d4;
+  --color-light: #e5e5e5;
+  --color-white: #f7f6f2;
+
+  /* ── Chapter I: Spider-Verse ── */
+  --color-spiderverse-red: #e63946;
+  --color-spiderverse-blue: #1d3557;
+  --color-spiderverse-panel: #f3efe6;
+
+  /* ── Chapter II: Starboy ── */
+  --color-starboy-crimson: #dc143c;
+  --color-starboy-chrome: #c8c8c8;
+  --color-starboy-navy: #141624;
+
+  /* ── Chapter III: Born to Die ── */
+  --color-lana-gold: #c9a26a;
+  --color-lana-ivory: #f4ede2;
+  --color-lana-beige: #d8cab8;
+  --color-lana-brown: #8b7355;
+  --color-lana-espresso: #1c1815;
+
+  /* ── Chapter IV: Bugatti Tourbillon ── */
+  --color-bugatti-carbon: #121212;
+  --color-bugatti-titanium: #c0c0c0;
+  --color-bugatti-accent: #dc143c;
+
+  /* ── Typography ── */
+  --font-titleplate: 'Anton', 'Space Grotesk', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ── Easings ── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+/* ── Reset & Base ── */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--color-black);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-black);
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-starboy-crimson);
+    color: var(--color-white);
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ── Typography Shortcuts ── */
+.font-titleplate {
+  font-family: var(--font-titleplate);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* ── Marvel-Inspired Studio Nameplate ── */
+.nameplate-crimson {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e62429 0%, #dc143c 60%, #b10f2e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 10px rgba(220, 20, 60, 0.35), 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.nameplate-crimson::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: radial-gradient(circle, #080808 0.75px, transparent 0.75px);
+  background-size: 3px 3px;
+}
+
+.nameplate-crimson::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.3) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.75s var(--ease-out-expo);
+}
+
+.nameplate-group:hover .nameplate-crimson::after {
+  transform: translateX(120%);
+}
+
+.nameplate-white {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(0, 0, 0, 0.35), 2px 2px 0 rgba(220, 20, 60, 0.45);
+}
+
+.nameplate-white::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: radial-gradient(circle, #080808 0.75px, transparent 0.75px);
+  background-size: 3px 3px;
+}
+
+.nameplate-white::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 25%, rgba(0, 0, 0, 0.1) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.75s var(--ease-out-expo);
+}
+
+.nameplate-group:hover .nameplate-white::after {
+  transform: translateX(120%);
+}
+
+.nameplate-obsidian {
+  position: relative;
+  background: linear-gradient(180deg, #16161a 0%, #09090b 100%);
+  box-shadow: 2px 2px 0 rgba(220, 20, 60, 0.45);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* ── Subtle Global Film Grain ── */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* ── Spider-Verse Halftone Dot Matrix ── */
+.halftone-dots {
+  background-image: radial-gradient(circle, rgba(230, 57, 70, 0.28) 1px, transparent 1px);
+  background-size: 7px 7px;
+}
+
+.halftone-dots-light {
+  background-image: radial-gradient(circle, rgba(16, 16, 16, 0.14) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* ── Chrome Text Gradient ── */
+.chrome-gradient {
+  background: linear-gradient(135deg, #a1a1aa 0%, #ffffff 32%, #d4d4d8 58%, #ffffff 80%, #9ca3af 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Born to Die Analog Film Grain ── */
+.film-grain {
+  position: relative;
+}
+
+.film-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.065;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* ── RGB Chromatic Aberration (Controlled Spider-Verse) ── */
+.rgb-split {
+  position: relative;
+  display: inline-block;
+}
+
+.rgb-split::before,
+.rgb-split::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.35s var(--ease-out-expo), opacity 0.35s ease;
+}
+
+.rgb-split:hover::before {
+  color: #e63946;
+  opacity: 0.72;
+  transform: translate(-2px, 1px);
+}
+
+.rgb-split:hover::after {
+  color: #38bdf8;
+  opacity: 0.65;
+  transform: translate(2px, -1px);
+}
+
+/* ── Hero Scroll Cue Animation ── */
+@keyframes pulseLine {
+  0%, 100% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  90% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.scroll-line-anim {
+  animation: pulseLine 2.1s var(--ease-out-expo) infinite;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-mid);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-starboy-crimson);
+}
+
+/* ── Print Styles for Built-in Resume Modal ── */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-resume,
+  #printable-resume * {
+    visibility: visible !important;
+    color: #111111 !important;
+    background: #ffffff !important;
+  }
+  #printable-resume {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
