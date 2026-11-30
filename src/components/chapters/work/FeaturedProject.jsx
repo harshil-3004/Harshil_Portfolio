@@ -1,4 +1,4 @@
-import { ArrowUpRight, Lock } from 'lucide-react';
+import { ArrowUpRight, Globe, Lock } from 'lucide-react';
 import MagneticButton from '@/components/shared/MagneticButton';
 import ProjectVisualStage from './ProjectVisualStage';
 
@@ -156,11 +156,23 @@ export default function FeaturedProject({ project }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-6">
+            {project.live && (
+              <MagneticButton
+                href={project.live}
+                target="_blank"
+                variant="primary"
+              >
+                <Globe className="h-4 w-4" />
+                <span>Launch Live App</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </MagneticButton>
+            )}
+
             {project.github ? (
               <MagneticButton
                 href={project.github}
                 target="_blank"
-                variant="primary"
+                variant={project.live ? 'outline' : 'primary'}
               >
                 <span>View Repository on GitHub</span>
                 <ArrowUpRight className="h-4 w-4" />

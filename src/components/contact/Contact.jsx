@@ -206,35 +206,35 @@ export default function Contact() {
               <div>
                 <div className="flex items-center justify-between text-neutral-400">
                   <FileText className="h-5 w-5 text-[#dc143c]" />
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">
-                    CV / PDF
-                  </span>
+                  {personal.links.resumeUrl ? (
+                    <a
+                      href={personal.links.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-neutral-300 transition-colors hover:text-[#dc143c]"
+                    >
+                      <span>PDF</span>
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">
+                      CV / PDF
+                    </span>
+                  )}
                 </div>
                 <p className="mt-5 font-display text-lg font-bold text-white">Resume</p>
                 <p className="mt-1 font-mono text-xs text-neutral-400">
-                  Interactive summary &amp; print-ready view
+                  Interactive CV &amp; PDF
                 </p>
               </div>
-              {personal.links.resumeUrl ? (
-                <MagneticButton
-                  href={personal.links.resumeUrl}
-                  target="_blank"
-                  variant="primary"
-                  className="mt-6 w-full justify-between px-3.5 py-2.5"
-                >
-                  <span>Open Resume</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </MagneticButton>
-              ) : (
-                <MagneticButton
-                  onClick={() => setResumeOpen(true)}
-                  variant="primary"
-                  className="mt-6 w-full justify-between px-3.5 py-2.5"
-                >
-                  <span>Inspect CV</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </MagneticButton>
-              )}
+              <MagneticButton
+                onClick={() => setResumeOpen(true)}
+                variant="primary"
+                className="mt-6 w-full justify-between px-3.5 py-2.5"
+              >
+                <span>Inspect CV</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </MagneticButton>
             </div>
           </div>
 

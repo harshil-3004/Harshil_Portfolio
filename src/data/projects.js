@@ -61,7 +61,7 @@ const projects = [
     subtitle: 'Flatmates & Shared Household Management PWA',
     category: 'Progressive Web App — Shared Living',
     year: '2026',
-    status: 'Frontend Implemented — Backend Planned',
+    status: 'Public Repository',
     featured: true,
     theme: 'architectural',
     accentColor: '#d4a574',
@@ -69,7 +69,7 @@ const projects = [
     description:
       'An installable Progressive Web App built for flatmates and shared households to coordinate recurring rent, electricity bills, shared expenses, meals, and member logistics in one unified space.',
     longDescription:
-      'Dwellio tackles the everyday friction of shared apartments by keeping household balances, utility splits, meal coordination, and notifications transparent without forcing every roommate into complex accounting tools. Currently built as a reactive offline-capable frontend using Context API, useReducer, and localStorage, with a full Node.js, Express.js, and MongoDB backend on the roadmap.',
+      'Dwellio tackles the everyday friction of shared apartments by keeping household balances, utility splits, meal coordination, and notifications transparent without forcing every roommate into complex accounting tools. Built as an installable, reactive Progressive Web App backed by a Node.js, Express.js, and MongoDB architecture for persistent household management.',
     features: [
       'Installable Progressive Web App (PWA) architecture',
       'Unified household management dashboard',
@@ -77,29 +77,24 @@ const projects = [
       'Flatmate bill splitting & shared expense ledger',
       'Meal planning & household coordination',
       'Activity notifications & member directory',
-      'QR code, invite code & link-based onboarding concept',
-    ],
-    plannedFeatures: [
-      'Node.js & Express.js REST API integration',
-      'MongoDB Atlas cloud persistence & schemas',
-      'Real-time cross-device household synchronization',
-      'Server-backed user authentication & invite verification',
+      'QR code, invite code & link-based room onboarding',
+      'Full-stack persistence with Node.js, Express & MongoDB',
     ],
     challenge:
-      'Managing interrelated shared expenses, member splits, meal updates, and household state transitions predictably in an offline-first browser environment.',
+      'Managing interrelated shared expenses, member splits, meal updates, and household state transitions predictably across roommates in a shared living environment.',
     solution:
-      'Structured deterministic state transitions using React Context API combined with useReducer and localStorage persistence, cleanly isolated so API adapters can swap in during backend integration.',
+      'Structured deterministic state management using React Context API and useReducer paired with a Node.js, Express.js, and MongoDB backend for reliable household synchronization and persistence.',
     tech: [
       'React',
       'PWA',
       'Context API',
       'useReducer',
-      'localStorage',
+      'Node.js',
+      'Express.js',
+      'MongoDB',
     ],
-    plannedTech: ['Node.js', 'Express.js', 'MongoDB'],
-    github: null,
+    github: 'https://github.com/harshil-3004/Dwellio',
     live: null,
-    repoNote: 'Private Concept Showcase (not yet published to GitHub)',
   },
   {
     id: 'movigo',
@@ -109,19 +104,29 @@ const projects = [
     subtitle: 'Full-Stack MERN Cinema Booking Platform',
     category: 'Full-Stack Web — Entertainment & Operations',
     year: '2026',
-    status: 'Public Repository',
-    featured: false,
+    status: 'Live on Vercel',
+    featured: true,
     theme: 'crimson',
     accentColor: '#dc143c',
+    secondaryColor: '#c0c0c0',
     description:
       'A full-stack MERN cinema booking and theater management suite featuring interactive seat selection with real-time locking via Socket.io, QR-code ticket validation, PDF receipts, a loyalty rewards store, and a multi-role admin console.',
+    longDescription:
+      'MoviGo delivers an end-to-end cinema booking experience for moviegoers alongside an operational control panel for theater administrators. Users browse live showtimes, lock seats in real time over WebSockets, earn and redeem loyalty points, and receive QR-coded digital tickets with downloadable PDF receipts, while admins manage movies, screens, showtimes, and entry scanning.',
     features: [
       'Interactive seat grid with Socket.io real-time locking',
       'QR-code entry scanner station for theater admins',
       'Server & client PDF ticket and receipt generation',
       'Loyalty points system & reward redemption store',
       'Admin CRUD for movies, theaters, screens & showtimes',
+      'Role-based authentication & protected booking flows',
+      'Live showtime availability & multi-screen scheduling',
+      'Responsive dark-cinema UI deployed live on Vercel',
     ],
+    challenge:
+      'Preventing double-bookings and race conditions when multiple users select and hold the same cinema seats concurrently across live showtimes.',
+    solution:
+      'Implemented room-scoped Socket.io seat-locking events backed by server-side validation and atomic MongoDB booking state updates, paired with QR-code ticket verification.',
     tech: [
       'React',
       'Vite',
@@ -133,7 +138,7 @@ const projects = [
       'MongoDB',
     ],
     github: 'https://github.com/harshil-3004/MoviGo',
-    live: null,
+    live: 'https://movigolive.vercel.app',
   },
   {
     id: 'qx-shooz',

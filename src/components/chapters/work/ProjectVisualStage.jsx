@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, CheckCircle2, Clock, Home, QrCode } from 'lucide-react';
+import { Sparkles, CheckCircle2, Home, QrCode, Film, Ticket } from 'lucide-react';
 
 const FYNO_PROMPTS = [
   {
@@ -25,9 +25,30 @@ const FYNO_PROMPTS = [
   },
 ];
 
+const MOVIGO_SEATS = [
+  { id: 'A1', status: 'available' },
+  { id: 'A2', status: 'locked' },
+  { id: 'A3', status: 'available' },
+  { id: 'A4', status: 'available' },
+  { id: 'A5', status: 'locked' },
+  { id: 'B1', status: 'available' },
+  { id: 'B2', status: 'available' },
+  { id: 'B3', status: 'available' },
+  { id: 'B4', status: 'locked' },
+  { id: 'B5', status: 'available' },
+];
+
 export default function ProjectVisualStage({ project }) {
   const [fynoIndex, setFynoIndex] = useState(0);
-  const [dwellioMode, setDwellioMode] = useState('implemented');
+  const [dwellioMode, setDwellioMode] = useState('core');
+  const [selectedSeats, setSelectedSeats] = useState(['B2', 'B3']);
+
+  const toggleSeat = (seatId, status) => {
+    if (status === 'locked') return;
+    setSelectedSeats((prev) =>
+      prev.includes(seatId) ? prev.filter((id) => id !== seatId) : [...prev, seatId]
+    );
+  };
 
   if (project.id === 'fyno') {
     const activeSample = FYNO_PROMPTS[fynoIndex];
@@ -102,6 +123,104 @@ export default function ProjectVisualStage({ project }) {
     );
   }
 
+  if (project.id === 'movigo') {
+    return (
+      <div className="relative overflow-hidden border border-white/15 bg-gradient-to-br from-[#16080b] via-[#0b0b0e] to-[#08080a] p-6 md:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(220,20,60,0.22)_0%,transparent_70%)] blur-xl"
+        />
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#dc143c]">
+            <Film className="h-3.5 w-3.5" />
+            MOVIGO // LIVE SOCKET.IO SEAT CONSOLE
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-400">
+            LIVE · MOVIGOLIVE.VERCEL.APP
+          </span>
+        </div>
+
+        {/* Mini Interactive Cinema Seat Grid */}
+        <div className="relative z-10 mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="border border-white/10 bg-black/60 p-4 lg:col-span-7">
+            <div className="mb-3 h-1 w-full bg-gradient-to-r from-transparent via-[#dc143c]/60 to-transparent" />
+            <p className="mb-4 text-center font-mono text-[9px] uppercase tracking-[0.28em] text-neutral-500">
+              SCREEN 01 // INTERACTIVE SEAT LOCK DEMO
+            </p>
+            <div className="mx-auto grid max-w-xs grid-cols-5 gap-2">
+              {MOVIGO_SEATS.map((seat) => {
+                const isSelected = selectedSeats.includes(seat.id);
+                const isLocked = seat.status === 'locked';
+                return (
+                  <button
+                    key={seat.id}
+                    type="button"
+                    disabled={isLocked}
+                    onClick={() => toggleSeat(seat.id, seat.status)}
+                    className={`border py-1.5 font-mono text-[10px] transition-colors ${
+                      isLocked
+                        ? 'cursor-not-allowed border-white/10 bg-white/5 text-neutral-600'
+                        : isSelected
+                          ? 'border-[#dc143c] bg-[#dc143c]/25 text-white'
+                          : 'border-white/20 bg-black text-neutral-300 hover:border-white/45'
+                    }`}
+                  >
+                    {seat.id}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-4 font-mono text-[9px] uppercase tracking-wider text-neutral-400">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 border border-white/30 bg-black" /> Available
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 border border-[#dc143c] bg-[#dc143c]/40" /> Selected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 border border-white/10 bg-white/10" /> Locked
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            <div className="border border-white/10 bg-black/65 p-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
+                ACTIVE SEAT HOLD
+              </p>
+              <p className="mt-1.5 font-display text-sm font-semibold text-white">
+                {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'No seats selected'}
+              </p>
+              <p className="mt-1 font-mono text-[10px] text-[#dc143c]">
+                Socket.io room lock synchronized
+              </p>
+            </div>
+            <div className="border border-white/10 bg-black/65 p-4">
+              <div className="flex items-center justify-between">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
+                  TICKET &amp; ENTRY PIPELINE
+                </p>
+                <Ticket className="h-3.5 w-3.5 text-[#dc143c]" />
+              </div>
+              <p className="mt-1.5 font-display text-sm font-semibold text-neutral-200">
+                QR Verification + PDF Receipt
+              </p>
+              <p className="mt-1 font-mono text-[10px] text-neutral-400">
+                Loyalty rewards &amp; admin scanner ready
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+          <span>REAL-TIME SEATING · ADMIN CONSOLE · LOYALTY STORE</span>
+          <span className="hidden text-neutral-500 sm:inline">MERN + SOCKET.IO</span>
+        </div>
+      </div>
+    );
+  }
+
   // Dwellio Distinct Architectural Warm-Titanium Showcase
   return (
     <div className="relative overflow-hidden border border-[#d4a574]/30 bg-gradient-to-br from-[#191612] via-[#11100e] to-[#0a0a0a] p-6 md:p-8">
@@ -119,30 +238,30 @@ export default function ProjectVisualStage({ project }) {
         <div className="inline-flex border border-[#d4a574]/30 bg-black/50 p-0.5">
           <button
             type="button"
-            onClick={() => setDwellioMode('implemented')}
+            onClick={() => setDwellioMode('core')}
             className={`px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              dwellioMode === 'implemented'
+              dwellioMode === 'core'
                 ? 'bg-[#d4a574] text-[#11100e]'
                 : 'text-neutral-400 hover:text-white'
             }`}
           >
-            Implemented Core
+            Household Core
           </button>
           <button
             type="button"
-            onClick={() => setDwellioMode('planned')}
+            onClick={() => setDwellioMode('backend')}
             className={`px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              dwellioMode === 'planned'
+              dwellioMode === 'backend'
                 ? 'bg-[#d4a574] text-[#11100e]'
                 : 'text-neutral-400 hover:text-white'
             }`}
           >
-            Backend Roadmap
+            Full-Stack Engine
           </button>
         </div>
       </div>
 
-      {dwellioMode === 'implemented' ? (
+      {dwellioMode === 'core' ? (
         <div className="relative z-10 mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             { label: 'SHARED BILLS', title: 'Rent & Electricity', detail: 'Split & balance ledger' },
@@ -175,24 +294,24 @@ export default function ProjectVisualStage({ project }) {
       ) : (
         <div className="relative z-10 mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
-            { label: 'PLANNED API', title: 'Node.js + Express.js', detail: 'REST endpoints & auth' },
-            { label: 'PLANNED DB', title: 'MongoDB Integration', detail: 'Persistent household schemas' },
-            { label: 'PLANNED SYNC', title: 'Cross-Device State', detail: 'Beyond localStorage' },
+            { label: 'REST API', title: 'Node.js + Express.js', detail: 'Endpoints & auth flow' },
+            { label: 'DATABASE', title: 'MongoDB Persistence', detail: 'Household & bill schemas' },
+            { label: 'SYNCED STATE', title: 'Multi-Room Access', detail: 'Shared roommate updates' },
           ].map((card) => (
             <div
               key={card.label}
-              className="border border-dashed border-[#d4a574]/30 bg-black/40 p-4"
+              className="border border-[#d4a574]/20 bg-black/50 p-4"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#d4a574]">
                   {card.label}
                 </span>
-                <Clock className="h-3.5 w-3.5 text-[#d4a574]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/80" />
               </div>
               <p className="mt-2 font-display text-sm font-semibold text-[#f4ede2]">
                 {card.title}
               </p>
-              <p className="mt-1 font-mono text-[11px] text-neutral-500">
+              <p className="mt-1 font-mono text-[11px] text-neutral-400">
                 {card.detail}
               </p>
             </div>
@@ -201,7 +320,7 @@ export default function ProjectVisualStage({ project }) {
       )}
 
       <div className="relative z-10 mt-5 flex items-center justify-between border-t border-[#d4a574]/15 pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-400">
-        <span>STATE: CONTEXT API + USEREDUCER + LOCALSTORAGE</span>
+        <span>STACK: REACT PWA · NODE.JS · EXPRESS · MONGODB</span>
         <span className="text-[#d4a574]">INSTALLABLE PWA</span>
       </div>
     </div>

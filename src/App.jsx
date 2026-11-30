@@ -14,7 +14,7 @@ import useActiveChapter from './hooks/useActiveChapter';
 import Hero from './components/hero/Hero';
 import Origin from './components/chapters/origin/Origin';
 import Mind from './components/chapters/mind/Mind';
-import Archive from './components/chapters/archive/Archive';
+import Evolution from './components/chapters/evolution/Evolution';
 import Work from './components/chapters/work/Work';
 import Contact from './components/contact/Contact';
 
@@ -81,7 +81,7 @@ export default function App() {
           <Hero introPhase={introPhase} />
           <Origin />
           <Mind />
-          <Archive />
+          <Evolution />
           <Work />
         </main>
 
