@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { Aperture, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import personal from '@/data/personal';
 import { DEVELOPER_PROFILE } from '@/data/evolution';
 import useReducedMotion from '@/hooks/useReducedMotion';
@@ -125,12 +125,14 @@ export default function DeveloperProfile() {
 
           {/* Top frame telemetry strip */}
           <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-            <span>PORTRAIT FRAME // 35MM</span>
+            <span>
+              {personal.portraitUrl ? 'PORTRAIT FRAME // 35MM' : 'IDENTITY DOSSIER // H.A'}
+            </span>
             <span className="text-[#c9a26a]">{DEVELOPER_PROFILE.coordinates}</span>
           </div>
 
-          {/* Editable Photography Surface */}
-          <div className="relative aspect-[4/5] w-full overflow-hidden border border-white/10 bg-gradient-to-br from-[#151311] via-[#0c0c0e] to-[#08080a]">
+          {/* Photography Slot (set personal.portraitUrl in src/data/personal.js to swap in your photo anytime) */}
+          <div className="relative aspect-[4/5] w-full overflow-hidden border border-white/10 bg-gradient-to-br from-[#141210] via-[#0b0b0e] to-[#070709]">
             {personal.portraitUrl ? (
               <>
                 <img
@@ -145,12 +147,12 @@ export default function DeveloperProfile() {
                 />
               </>
             ) : (
-              /* Clean architectural viewfinder fallback — zero fake portrait */
+              /* Intentional Kinetic Monogram & Engineering Dossier Plate */
               <div className="relative flex h-full w-full flex-col justify-between p-6">
                 {/* Architectural grid overlay */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                  className="pointer-events-none absolute inset-0 opacity-[0.055]"
                   style={{
                     backgroundImage:
                       'linear-gradient(to right, #f4ede2 1px, transparent 1px), linear-gradient(to bottom, #f4ede2 1px, transparent 1px)',
@@ -158,33 +160,70 @@ export default function DeveloperProfile() {
                   }}
                 />
 
+                {/* Soft radial ambient glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(201,162,106,0.14)_0%,rgba(43,125,233,0.06)_48%,transparent_72%)] blur-xl"
+                />
+
+                {/* Top plate coordinates */}
                 <div className="relative z-10 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">
-                  <span>OPTICAL CALIBRATION</span>
-                  <span>ISO 400</span>
+                  <span>EDITION 03 // PROFILE</span>
+                  <span className="inline-flex items-center gap-1.5 text-emerald-400/90">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    ACTIVE
+                  </span>
                 </div>
 
-                {/* Central Precision Viewfinder Reticle */}
+                {/* Central Precision Orbital Monogram Emblem */}
                 <div className="relative z-10 my-auto flex flex-col items-center justify-center text-center">
-                  <div className="relative flex h-36 w-36 items-center justify-center">
-                    <div className="absolute inset-0 rounded-full border border-[#c9a26a]/30 transition-transform duration-700 group-hover:rotate-45" />
-                    <div className="absolute inset-4 rounded-full border border-dashed border-white/20 transition-transform duration-700 group-hover:-rotate-45" />
-                    <div className="absolute inset-8 rounded-full border border-[#2b7de9]/40" />
-                    <Aperture className="h-7 w-7 text-[#c9a26a] transition-transform duration-500 group-hover:scale-110" />
+                  <div className="relative flex h-44 w-44 items-center justify-center sm:h-48 sm:w-48">
+                    {/* Outer calibrated ring */}
+                    <div className="absolute inset-0 rounded-full border border-[#c9a26a]/30 transition-transform duration-700 ease-out group-hover:rotate-45">
+                      <span className="absolute left-1/2 top-0 h-2 w-px -translate-x-1/2 bg-[#c9a26a]" />
+                      <span className="absolute bottom-0 left-1/2 h-2 w-px -translate-x-1/2 bg-[#2b7de9]" />
+                    </div>
+
+                    {/* Dashed precision middle ring */}
+                    <div className="absolute inset-4 rounded-full border border-dashed border-white/20 transition-transform duration-700 ease-out group-hover:-rotate-45" />
+
+                    {/* Inner M-blue & crimson accent ring */}
+                    <div className="absolute inset-8 rounded-full border border-[#2b7de9]/40 transition-transform duration-500 group-hover:scale-105" />
+
+                    {/* Center Architectural Monogram */}
+                    <div className="relative flex flex-col items-center justify-center">
+                      <span className="font-display text-3xl font-bold tracking-[0.12em] text-[#f4ede2] sm:text-4xl">
+                        H<span className="text-[#dc143c]">/</span>A
+                      </span>
+                      <span className="mt-1 font-mono text-[8px] uppercase tracking-[0.3em] text-[#c9a26a]">
+                        2022–2026
+                      </span>
+                    </div>
                   </div>
 
-                  <p className="mt-6 font-editorial text-2xl italic text-[#f4ede2]">
-                    Personal Photograph
-                  </p>
-                  <p className="mt-1.5 max-w-[240px] font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-neutral-400">
-                    Editable Slot — Add your photo path via{' '}
-                    <span className="text-[#c9a26a]">portraitUrl</span> in{' '}
-                    <span className="text-neutral-200">src/data/personal.js</span>
+                  <p className="mt-6 max-w-[260px] font-editorial text-xl italic leading-snug text-[#f4ede2] sm:text-2xl">
+                    &ldquo;{personal.positioning}&rdquo;
                   </p>
                 </div>
 
-                <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">
-                  <span>SUBJECT: {DEVELOPER_PROFILE.name}</span>
-                  <span className="text-[#dc143c]">RAW SLOT</span>
+                {/* Bottom Calibrated Spec Ledger */}
+                <div className="relative z-10 space-y-2.5 border-t border-white/10 pt-3.5">
+                  <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em]">
+                    <span className="text-neutral-500">DEGREE</span>
+                    <span className="text-neutral-200">B.TECH CSE · SAL INSTITUTE</span>
+                  </div>
+                  <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em]">
+                    <span className="text-neutral-500">DISCIPLINE</span>
+                    <span className="text-[#c9a26a]">MERN · AI · ARCHITECTURE</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-500">
+                    <span>{DEVELOPER_PROFILE.name}</span>
+                    <div className="flex items-center gap-1" aria-hidden="true">
+                      <span className="h-[2px] w-3 bg-[#2b7de9]" />
+                      <span className="h-[2px] w-3 bg-[#f4ede2]" />
+                      <span className="h-[2px] w-3 bg-[#dc143c]" />
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
