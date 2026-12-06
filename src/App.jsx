@@ -6,19 +6,19 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SmoothScroll from './components/shared/SmoothScroll';
 import GrainOverlay from './components/shared/GrainOverlay';
 import CustomCursor from './components/shared/CustomCursor';
-import IntroAnimation from './components/intro/IntroAnimation';
 import Navbar from './components/navigation/Navbar';
 import ScrollProgress from './components/navigation/ScrollProgress';
 import ChapterNav from './components/navigation/ChapterNav';
 import useActiveChapter from './hooks/useActiveChapter';
 import Hero from './components/hero/Hero';
-import Origin from './components/chapters/origin/Origin';
-import Mind from './components/chapters/mind/Mind';
-import Evolution from './components/chapters/evolution/Evolution';
-import Work from './components/chapters/work/Work';
-import Contact from './components/contact/Contact';
+import IntroAnimation from './components/intro/IntroAnimation';
 
 const UniverseCanvas = lazy(() => import('./components/three/UniverseCanvas'));
+const Origin = lazy(() => import('./components/chapters/origin/Origin'));
+const Mind = lazy(() => import('./components/chapters/mind/Mind'));
+const Evolution = lazy(() => import('./components/chapters/evolution/Evolution'));
+const Work = lazy(() => import('./components/chapters/work/Work'));
+const Contact = lazy(() => import('./components/contact/Contact'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,12 +31,24 @@ export default function App() {
   const [introPhase, setIntroPhase] = useState(() =>
     introDone ? 'done' : 'writing'
   );
+  const [deferredReady, setDeferredReady] = useState(false);
+
+  // Defer background WebGL & below-the-fold chunks until after first paint / idle
+  useEffect(() => {
+    const activate = () => setDeferredReady(true);
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(activate, { timeout: 450 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(activate, 140);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (introDone) {
       ScrollTrigger.refresh();
     }
-  }, [introDone]);
+  }, [introDone, deferredReady]);
 
   const handlePhaseChange = useCallback((nextPhase) => {
     setIntroPhase(nextPhase);
@@ -47,6 +59,9 @@ export default function App() {
     setIntroPhase('done');
     setIntroDone(true);
   }, []);
+
+  const shouldMountUniverse = deferredReady && introDone;
+  const shouldMountChapters = introDone;
 
   return (
     <>
@@ -60,9 +75,11 @@ export default function App() {
         <link rel="canonical" href="https://harshilx.vercel.app/" />
       </Helmet>
 
-      <Suspense fallback={null}>
-        <UniverseCanvas />
-      </Suspense>
+      {shouldMountUniverse && (
+        <Suspense fallback={null}>
+          <UniverseCanvas />
+        </Suspense>
+      )}
 
       {!introDone && (
         <IntroAnimation
@@ -80,13 +97,33 @@ export default function App() {
 
         <main>
           <Hero introPhase={introPhase} />
-          <Origin />
-          <Mind />
-          <Evolution />
-          <Work />
+
+          {shouldMountChapters && (
+            <>
+              <Suspense fallback={<div id="origin" className="min-h-[60vh]" aria-hidden="true" />}>
+                <Origin />
+              </Suspense>
+
+              <Suspense fallback={<div id="mind" className="min-h-[60vh]" aria-hidden="true" />}>
+                <Mind />
+              </Suspense>
+
+              <Suspense fallback={<div id="evolution" className="min-h-[80vh]" aria-hidden="true" />}>
+                <Evolution />
+              </Suspense>
+
+              <Suspense fallback={<div id="work" className="min-h-[80vh]" aria-hidden="true" />}>
+                <Work />
+              </Suspense>
+            </>
+          )}
         </main>
 
-        <Contact />
+        {shouldMountChapters && (
+          <Suspense fallback={<footer id="contact" className="min-h-[40vh]" aria-hidden="true" />}>
+            <Contact />
+          </Suspense>
+        )}
       </SmoothScroll>
     </>
   );

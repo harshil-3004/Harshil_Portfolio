@@ -18,22 +18,17 @@ export default function Hero({ introPhase = 'done' }) {
   const textReady = introPhase === 'docking' || introPhase === 'done';
   const earthActive = introPhase !== 'writing';
 
-  // Animate Hero text & metadata when docking/ready
+  // Animate Hero text & metadata without hiding initial LCP content at opacity 0
   useGSAP(
     () => {
-      if (prefersReduced) return;
-      if (!textReady) {
-        gsap.set('[data-hero-reveal]', { y: 24, opacity: 0 });
-        return;
-      }
+      if (prefersReduced || !textReady) return;
       gsap.fromTo(
         '[data-hero-reveal]',
-        { y: 24, opacity: 0 },
+        { y: 16 },
         {
           y: 0,
-          opacity: 1,
-          duration: 0.9,
-          stagger: 0.08,
+          duration: 0.7,
+          stagger: 0.06,
           ease: 'expo.out',
           clearProps: 'transform',
         }
@@ -65,11 +60,11 @@ export default function Hero({ introPhase = 'done' }) {
       const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
       gsap.set(dockEl, { x: dx, y: dy, opacity: 0 });
     } else if (introPhase === 'morphing') {
-      // Wait until the 3D particle sphere + rings spin into shape before crystallizing real 3D Earth
+      // Reveal CSS Orbital sphere right as particle globe ignites
       gsap.to(dockEl, {
         opacity: 1,
-        delay: 1.25,
-        duration: 0.75,
+        delay: 1.0,
+        duration: 0.55,
         ease: 'power2.out',
         overwrite: 'auto',
       });

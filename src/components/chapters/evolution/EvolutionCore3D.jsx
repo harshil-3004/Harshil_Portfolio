@@ -5,7 +5,6 @@ import * as THREE from 'three';
 
 const SHARD_COUNT = 18;
 const STATOR_COUNT = 6;
-const PARTICLE_COUNT = 140;
 
 function smoothstep(edge0, edge1, x) {
   const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
@@ -23,16 +22,17 @@ function createRng(seed) {
   };
 }
 
-function RawToBuiltParticles({ progressRef }) {
+function RawToBuiltParticles({ progressRef, isCompact = false }) {
   const pointsRef = useRef(null);
   const geomRef = useRef(null);
+  const particleCount = isCompact ? 64 : 120;
 
   const { rawPositions, assembledPositions } = useMemo(() => {
     const rand = createRng(2022);
-    const raw = new Float32Array(PARTICLE_COUNT * 3);
-    const assembled = new Float32Array(PARTICLE_COUNT * 3);
+    const raw = new Float32Array(particleCount * 3);
+    const assembled = new Float32Array(particleCount * 3);
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let i = 0; i < particleCount; i++) {
       // Raw stage: wide, chaotic, unstructured scatter cloud
       const theta = rand() * Math.PI * 2;
       const phi = Math.acos(2 * rand() - 1);
@@ -42,7 +42,7 @@ function RawToBuiltParticles({ progressRef }) {
       raw[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * rRaw;
 
       // Built stage: crisp precision equatorial telemetry halo
-      const ringAngle = (i / PARTICLE_COUNT) * Math.PI * 2;
+      const ringAngle = (i / particleCount) * Math.PI * 2;
       const ringRadius = 1.95 + (i % 3) * 0.16;
       assembled[i * 3] = Math.cos(ringAngle) * ringRadius;
       assembled[i * 3 + 1] = ((i % 5) - 2) * 0.06;
@@ -50,7 +50,7 @@ function RawToBuiltParticles({ progressRef }) {
     }
 
     return { rawPositions: raw, assembledPositions: assembled };
-  }, []);
+  }, [particleCount]);
 
   const currentPositions = useMemo(
     () => new Float32Array(rawPositions),
@@ -63,7 +63,7 @@ function RawToBuiltParticles({ progressRef }) {
     const coalesce = smoothstep(0.05, 0.88, p);
     const attr = geomRef.current.attributes.position;
 
-    for (let i = 0; i < PARTICLE_COUNT * 3; i++) {
+    for (let i = 0; i < particleCount * 3; i++) {
       attr.array[i] = THREE.MathUtils.lerp(rawPositions[i], assembledPositions[i], coalesce);
     }
     attr.needsUpdate = true;
@@ -91,7 +91,7 @@ function RawToBuiltParticles({ progressRef }) {
   );
 }
 
-function RawToEngineeredAssembly({ progressRef, activeIndexRef, pointerRef }) {
+function RawToEngineeredAssembly({ progressRef, activeIndexRef, pointerRef, isCompact = false }) {
   const rootRef = useRef(null);
   const rawSketchRef = useRef(null);
   const rawMatRef = useRef(null);
@@ -439,7 +439,7 @@ function RawToEngineeredAssembly({ progressRef, activeIndexRef, pointerRef }) {
         </mesh>
 
         {/* PARTICLES THAT COALESCE FROM RAW CLOUD INTO PRECISION ORBIT */}
-        <RawToBuiltParticles progressRef={progressRef} />
+        <RawToBuiltParticles progressRef={progressRef} isCompact={isCompact} />
       </group>
     </Float>
   );
@@ -454,46 +454,50 @@ export default function EvolutionCore3D({
 }) {
   return (
     <Canvas
-      dpr={isCompact ? [1, 1.25] : [1, 1.5]}
+      dpr={isCompact ? 1 : [1, 1.35]}
       frameloop={isVisible ? 'always' : 'demand'}
       camera={{ position: [0, 0, isCompact ? 6.65 : 6.15], fov: 40 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: !isCompact, alpha: true, powerPreference: 'high-performance' }}
       className="h-full w-full"
     >
       <ambientLight intensity={0.48} />
+      <hemisphereLight args={['#f4ede2', '#101014', isCompact ? 0.85 : 0.4]} />
       <directionalLight position={[4.5, 4, 4.5]} intensity={2.1} color="#f4ede2" />
       <pointLight position={[-3.5, -2.5, 2.5]} intensity={2.4} color="#dc143c" />
       <pointLight position={[3.2, 2.5, 2]} intensity={1.9} color="#2b7de9" />
 
-      {/* Local procedural studio lightformers — zero external HDR fetch */}
-      <Environment resolution={isCompact ? 32 : 64}>
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          color="#f4ede2"
-          position={[0, 4, 3]}
-          scale={[6, 2, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.8}
-          color="#2b7de9"
-          position={[4, 1, 2]}
-          scale={[2.5, 4, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.6}
-          color="#dc143c"
-          position={[-4, -1.5, 2]}
-          scale={[2.5, 3.5, 1]}
-        />
-      </Environment>
+      {/* Studio cubemap reflections on desktop only; mobile uses zero-FBO hemisphere lighting */}
+      {!isCompact && (
+        <Environment resolution={48}>
+          <Lightformer
+            form="rect"
+            intensity={2.4}
+            color="#f4ede2"
+            position={[0, 4, 3]}
+            scale={[6, 2, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={1.8}
+            color="#2b7de9"
+            position={[4, 1, 2]}
+            scale={[2.5, 4, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={1.6}
+            color="#dc143c"
+            position={[-4, -1.5, 2]}
+            scale={[2.5, 3.5, 1]}
+          />
+        </Environment>
+      )}
 
       <RawToEngineeredAssembly
         progressRef={progressRef}
         activeIndexRef={activeIndexRef}
         pointerRef={pointerRef}
+        isCompact={isCompact}
       />
     </Canvas>
   );

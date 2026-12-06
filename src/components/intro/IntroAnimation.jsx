@@ -2,11 +2,13 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import useReducedMotion from '@/hooks/useReducedMotion';
 
-const DESKTOP_PARTICLES = 4200;
-const MOBILE_PARTICLES = 2000;
+const DESKTOP_PARTICLES = 620;
+const MOBILE_PARTICLES = 360;
 
 function sampleForgeParticles(targets, viewW, viewH, earthRadiusPx, ringRadiiPx) {
-  const sampleScale = 0.5;
+  const isMobile = viewW < 768;
+  const sampleScale = isMobile ? 0.32 : 0.45;
+  const pixelStep = isMobile ? 3 : 2;
   const sw = Math.max(1, Math.floor(viewW * sampleScale));
   const sh = Math.max(1, Math.floor(viewH * sampleScale));
 
@@ -67,8 +69,8 @@ function sampleForgeParticles(targets, viewW, viewH, earthRadiusPx, ringRadiiPx)
   const imgData = octx.getImageData(0, 0, sw, sh).data;
   const candidates = [];
 
-  for (let py = 0; py < sh; py += 2) {
-    for (let px = 0; px < sw; px += 2) {
+  for (let py = 0; py < sh; py += pixelStep) {
+    for (let px = 0; px < sw; px += pixelStep) {
       const idx = (py * sw + px) * 4;
       if (imgData[idx + 3] > 70) {
         const isRed = imgData[idx] > 180 && imgData[idx + 1] < 80;
@@ -231,29 +233,20 @@ export default function IntroAnimation({ onPhaseChange, onComplete }) {
 
     let rafId = null;
     let particles = [];
+    let preSampleTimer = null;
     let morphStartTime = 0;
-    // 2.2s epic multi-stage celestial Earth formation (dust -> 3D particle globe & rings -> ignition -> solid 3D Earth)
-    const MORPH_DURATION = 2250;
+    let lastFrameTime = 0;
+    const MORPH_DURATION = 1650;
     const BUCKET_COLORS = ['#ffffff', '#cbd5e1', '#dc143c', '#990d26'];
 
-    const startForgeCanvas = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const prepareForgeParticles = () => {
+      if (particles.length > 0) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx2d = canvas.getContext('2d');
-      ctx2d.scale(dpr, dpr);
-
-      const cx = w / 2;
-      const cy = h / 2;
-
-      // Measure actual Hero Earth canvas box so particle sphere & rings match 1:1
-      const heroCanvasRect = document.getElementById('hero-earth-canvas-box')?.getBoundingClientRect();
+      const heroCanvasRect = document
+        .getElementById('hero-earth-canvas-box')
+        ?.getBoundingClientRect();
       const boxSize = heroCanvasRect?.width || Math.min(536, w * 0.9);
-      // Matches HeroScene3D camera z=6.15, fov=42 proportions (world span = 4.72)
       const earthRadiusPx = boxSize * (0.92 / 4.72);
       const ringRadiiPx = [1.92, 1.62, 1.34].map((r) => boxSize * (r / 4.72));
 
@@ -269,25 +262,63 @@ export default function IntroAnimation({ onPhaseChange, onComplete }) {
         earthRadiusPx,
         ringRadiiPx
       );
+      // Sort once by color bucket so drawFrame only switches fillStyle 4 times per frame
+      particles.sort((a, b) => a.bucket - b.bucket);
+    };
+
+    // Pre-sample offscreen during writing phase so morphing starts with zero frame drop
+    preSampleTimer = setTimeout(prepareForgeParticles, 260);
+
+    const startForgeCanvas = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      prepareForgeParticles();
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx2d = canvas.getContext('2d', { alpha: true, desynchronized: true });
+      if (!ctx2d) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const heroCanvasRect = document
+        .getElementById('hero-earth-canvas-box')
+        ?.getBoundingClientRect();
+      const boxSize = heroCanvasRect?.width || Math.min(536, w * 0.9);
+      const earthRadiusPx = boxSize * (0.92 / 4.72);
 
       morphStartTime = performance.now();
+      lastFrameTime = morphStartTime;
 
       const drawFrame = (now) => {
         const elapsed = now - morphStartTime;
+        const dt = Math.min(0.05, Math.max(0.004, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        const frameScale = dt * 60;
         const p = Math.min(1, elapsed / MORPH_DURATION);
         ctx2d.clearRect(0, 0, w, h);
 
         // Spin angle accelerates smoothly as planet forms
-        const spin = elapsed * 0.0018 + Math.pow(p, 2) * 1.4;
+        const spin = elapsed * 0.0018 + p * p * 1.4;
         const cosS = Math.cos(spin);
         const sinS = Math.sin(spin);
         const fov = 560;
+        const fadeOut = p > 0.66 ? Math.max(0, 1 - (p - 0.66) / 0.32) : 1;
 
-        ctx2d.globalCompositeOperation = 'lighter';
+        let currentBucket = -1;
+        let currentFront = -1;
+        const damp = Math.pow(0.94, frameScale);
+        const timeWave = elapsed * 0.005;
+        const globalFade = Math.min(1, p / 0.08) * fadeOut;
 
         for (let i = 0; i < particles.length; i++) {
           const pt = particles[i];
-          const localP = Math.max(0, Math.min(1, (p - pt.delay * 0.25) / (1 - pt.delay * 0.25)));
+          const localP = Math.max(
+            0,
+            Math.min(1, (p - pt.delay * 0.25) / (1 - pt.delay * 0.25))
+          );
           if (localP <= 0) continue;
 
           // Project particle's 3D sphere/ring target as the planet spins
@@ -299,35 +330,38 @@ export default function IntroAnimation({ onPhaseChange, onComplete }) {
           const targetY = cy + ry * persp;
 
           if (localP < 0.2) {
-            // Stage 1: Dissolve into drifting cosmic wind dust
-            const dt = 0.016;
-            const wave = Math.sin(pt.y * 0.02 + elapsed * 0.005 + pt.wavePhase) * 20;
+            const wave = Math.sin(pt.y * 0.02 + timeWave + pt.wavePhase) * 20;
             pt.x += (pt.vx + wave) * dt;
             pt.y += pt.vy * dt;
-            pt.vx *= 0.94;
-            pt.vy *= 0.94;
+            pt.vx *= damp;
+            pt.vy *= damp;
           } else {
-            // Stage 2: Smooth magnetic assembly onto the spinning 3D globe & orbital rings
             const formP = (localP - 0.2) / 0.8;
-            const pullStrength = 0.045 + Math.pow(formP, 1.4) * 0.22;
-            // Subtle spiral offset while pulling into 3D orbit
+            const pullStrength = Math.min(
+              1,
+              (0.045 + formP * formP * 0.22) * frameScale
+            );
             const swirl = (1 - Math.min(1, formP * 1.45)) * 0.35;
             const dx = targetX - pt.x;
             const dy = targetY - pt.y;
-            pt.x += dx * pullStrength - dy * swirl * 0.06;
-            pt.y += dy * pullStrength + dx * swirl * 0.06;
+            pt.x += dx * pullStrength - dy * swirl * 0.06 * frameScale;
+            pt.y += dy * pullStrength + dx * swirl * 0.06 * frameScale;
           }
 
-          // Depth shading: particles on the front hemisphere shine brighter
-          const depthBoost = rz < 0 ? 1.0 : 0.35;
-          const fadeIn = Math.min(1, localP / 0.08);
-          // Particles stay visible forming the full 3D globe until real Earth ignites around p=0.65 -> 0.95
-          const fadeOut = p > 0.66 ? Math.max(0, 1 - (p - 0.66) / 0.32) : 1;
+          if (pt.bucket !== currentBucket) {
+            currentBucket = pt.bucket;
+            ctx2d.fillStyle = BUCKET_COLORS[currentBucket];
+            currentFront = -1;
+          }
 
-          ctx2d.globalAlpha = pt.alpha * depthBoost * fadeIn * fadeOut;
-          ctx2d.fillStyle = BUCKET_COLORS[pt.bucket];
-          const s = pt.size * (rz < 0 ? 1.15 : 0.85);
-          ctx2d.fillRect(pt.x, pt.y, s, s);
+          const isFront = rz < 0 ? 1 : 0;
+          if (isFront !== currentFront) {
+            currentFront = isFront;
+            ctx2d.globalAlpha = (isFront ? 0.92 : 0.34) * globalFade;
+          }
+
+          const s = pt.size * (isFront ? 1.15 : 0.85);
+          ctx2d.fillRect(pt.x | 0, pt.y | 0, s, s);
         }
 
         // Stage 3: Crimson planetary ignition pulse ring right as the solid 3D Earth materializes
@@ -363,12 +397,12 @@ export default function IntroAnimation({ onPhaseChange, onComplete }) {
         },
       });
 
-      // 1) Writing Phase (~0.00s - 2.35s)
+      // 1) Writing Phase (~0.00s - 1.65s) — starts cleanly from 0
       tl.call(() => onPhaseChange?.('writing'))
         .fromTo(
           auraRef.current,
           { opacity: 0, scale: 0.9 },
-          { opacity: 0.75, scale: 1, duration: 0.85, ease: 'power2.out' }
+          { opacity: 0.75, scale: 1, duration: 0.65, ease: 'power2.out' }
         );
 
       haPathsRef.current.forEach((pathEl, idx) => {
@@ -379,65 +413,65 @@ export default function IntroAnimation({ onPhaseChange, onComplete }) {
           {
             strokeDashoffset: 0,
             opacity: 1,
-            duration: 0.36,
+            duration: 0.28,
             ease: 'power2.inOut',
           },
-          idx === 0 ? '<' : '<+0.07'
+          idx === 0 ? '<' : '<+0.06'
         );
       });
 
       tl.fromTo(
         firstStrokeRef.current,
         { strokeDashoffset: 820, opacity: 0 },
-        { strokeDashoffset: 0, opacity: 1, duration: 0.95, ease: 'power2.inOut' },
-        '-=0.22'
+        { strokeDashoffset: 0, opacity: 1, duration: 0.72, ease: 'power2.inOut' },
+        '-=0.18'
       )
         .fromTo(
           firstFillRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.45, ease: 'power2.out' },
-          '-=0.3'
+          { opacity: 1, duration: 0.35, ease: 'power2.out' },
+          '-=0.24'
         )
         .fromTo(
           secondStrokeRef.current,
           { strokeDashoffset: 820, opacity: 0 },
-          { strokeDashoffset: 0, opacity: 1, duration: 0.85, ease: 'power2.inOut' },
-          '<-0.3'
+          { strokeDashoffset: 0, opacity: 1, duration: 0.65, ease: 'power2.inOut' },
+          '<-0.22'
         )
         .fromTo(
           secondFillRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.45, ease: 'power2.out' },
-          '-=0.25'
+          { opacity: 1, duration: 0.35, ease: 'power2.out' },
+          '-=0.2'
         )
         .fromTo(
           flourishRef.current,
           { strokeDashoffset: 1, opacity: 0 },
-          { strokeDashoffset: 0, opacity: 0.9, duration: 0.55, ease: 'power3.out' },
-          '<-0.2'
+          { strokeDashoffset: 0, opacity: 0.9, duration: 0.42, ease: 'power3.out' },
+          '<-0.16'
         )
         .fromTo(
           subRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.45, ease: 'power2.out' },
-          '-=0.25'
+          { opacity: 1, duration: 0.35, ease: 'power2.out' },
+          '-=0.2'
         )
-        .to({}, { duration: 0.35 })
+        .to({}, { duration: 0.2 })
 
-        // 2) Celestial Forge: 4,200 micro-dust specks assemble a spinning 3D particle Earth + 3 rings
+        // 2) Celestial Forge: micro-dust specks assemble a spinning 3D particle Earth + 3 rings
         .call(() => {
           onPhaseChange?.('morphing');
           startForgeCanvas();
         })
-        .to(stageRef.current, { opacity: 0, duration: 0.28, ease: 'power2.in' }, '>')
+        .to(stageRef.current, { opacity: 0, duration: 0.24, ease: 'power2.in' }, '>')
         // Wait while dust constructs the 3D particle globe -> ignition -> real 3D Earth solidifies
-        .to({}, { duration: 1.95 })
+        .to({}, { duration: 1.4 })
 
         // 3) Dock Phase: Dark backdrop dissolves as forged 3D Earth glides to Hero slot
         .call(() => onPhaseChange?.('docking'))
         .to(overlayRef.current, {
           opacity: 0,
-          duration: 1.0,
+          duration: 0.7,
           ease: 'power2.inOut',
         });
     }, overlayRef);
@@ -445,6 +479,7 @@ export default function IntroAnimation({ onPhaseChange, onComplete }) {
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
+      if (preSampleTimer) clearTimeout(preSampleTimer);
       if (rafId) cancelAnimationFrame(rafId);
       ctx.revert();
     };

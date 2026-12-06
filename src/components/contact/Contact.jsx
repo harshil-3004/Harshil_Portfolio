@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -14,7 +14,8 @@ import personal from '@/data/personal';
 import useReducedMotion from '@/hooks/useReducedMotion';
 import MagneticButton from '@/components/shared/MagneticButton';
 import { scrollToTarget } from '@/utils/scroll';
-import ResumeModal from './ResumeModal';
+
+const ResumeModal = lazy(() => import('./ResumeModal'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -259,7 +260,11 @@ export default function Contact() {
         </div>
       </footer>
 
-      <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+      {resumeOpen && (
+        <Suspense fallback={null}>
+          <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -59,7 +59,7 @@ function buildParticleGeometry(count) {
 
 function buildNetworkGeometry() {
   const rand = createRng(4242);
-  const nodes = 32;
+  const nodes = 22;
   const pts = [];
   for (let i = 0; i < nodes; i++) {
     pts.push(
@@ -345,13 +345,26 @@ export default function UniverseCanvas() {
   const [webglOk] = useState(() => supportsWebGL());
 
   const scrollRef = useRef(0);
+  const maxScrollRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const [pageVisible, setPageVisible] = useState(
+    () => typeof document === 'undefined' || !document.hidden
+  );
 
   useEffect(() => {
     if (prefersReduced || !webglOk) return undefined;
 
+    const updateBounds = () => {
+      maxScrollRef.current = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      scrollRef.current =
+        maxScrollRef.current > 0 ? window.scrollY / maxScrollRef.current : 0;
+    };
+
     const onScroll = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const maxScroll = maxScrollRef.current;
       scrollRef.current = maxScroll > 0 ? window.scrollY / maxScroll : 0;
     };
 
@@ -361,13 +374,28 @@ export default function UniverseCanvas() {
       pointerRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };
 
-    onScroll();
+    const onVisibility = () => {
+      setPageVisible(!document.hidden);
+    };
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(updateBounds)
+        : null;
+    ro?.observe(document.body);
+
+    updateBounds();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateBounds, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateBounds);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibility);
+      ro?.disconnect();
     };
   }, [prefersReduced, webglOk]);
 
@@ -380,14 +408,15 @@ export default function UniverseCanvas() {
     >
       <CanvasErrorBoundary>
         <Canvas
-          dpr={isCompact ? [1, 1.25] : [1, 1.5]}
+          dpr={isCompact ? 1 : [1, 1.35]}
+          frameloop={pageVisible ? 'always' : 'demand'}
           camera={{ position: [0, 0, 6.5], fov: 50 }}
           gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
           className="h-full w-full"
         >
           <AtmosphericBackdrop scrollRef={scrollRef} pointerRef={pointerRef} />
           <ParticleCosmos
-            count={isCompact ? 750 : 1800}
+            count={isCompact ? 360 : 1200}
             scrollRef={scrollRef}
             pointerRef={pointerRef}
           />

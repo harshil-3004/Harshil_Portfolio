@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, Lightformer, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -120,7 +120,7 @@ function GujaratBeacon({ position }) {
   );
 }
 
-function DataSharingArcs() {
+function DataSharingArcs({ isCompact = false }) {
   const packetRefs = useRef([]);
 
   const arcs = useMemo(() => {
@@ -153,12 +153,13 @@ function DataSharingArcs() {
       }
     );
 
+    const tubularSegments = isCompact ? 24 : 36;
     return routes.map((r) => {
       const curve = createGreatCircleCurve(r.from, r.to, EARTH_RADIUS + 0.01, r.altitude);
-      const geometry = new THREE.TubeGeometry(curve, 44, 0.0042, 6, false);
+      const geometry = new THREE.TubeGeometry(curve, tubularSegments, 0.0042, 6, false);
       return { ...r, curve, geometry };
     });
-  }, []);
+  }, [isCompact]);
 
   const hubPositions = useMemo(
     () =>
@@ -181,7 +182,7 @@ function DataSharingArcs() {
       const mesh = packetRefs.current[i];
       if (!mesh) return;
       const t = (elapsed * arc.speed + arc.offset) % 1;
-      const pos = arc.curve.getPointAt(t);
+      const pos = arc.curve.getPoint(t);
       mesh.position.copy(pos);
     });
   });
@@ -215,14 +216,14 @@ function DataSharingArcs() {
   );
 }
 
-function EarthGlobe({ consumeDragFrame }) {
+function EarthGlobe({ consumeDragFrame, isCompact = false }) {
   const spinGroupRef = useRef(null);
   const [colorMap, bumpMap] = useTexture(
     ['/textures/earth-map.png', '/textures/earth-bump.png'],
     ([cMap, bMap]) => {
       cMap.colorSpace = THREE.SRGBColorSpace;
-      cMap.anisotropy = 8;
-      bMap.anisotropy = 8;
+      cMap.anisotropy = isCompact ? 2 : 4;
+      bMap.anisotropy = isCompact ? 2 : 4;
     }
   );
 
@@ -253,7 +254,7 @@ function EarthGlobe({ consumeDragFrame }) {
       <group ref={spinGroupRef} rotation={[0.16, -2.78, 0]}>
         {/* Red Geometric Textured Earth Sphere */}
         <mesh>
-          <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
+          <sphereGeometry args={[EARTH_RADIUS, isCompact ? 32 : 56, isCompact ? 32 : 56]} />
           <meshStandardMaterial
             map={colorMap}
             bumpMap={bumpMap}
@@ -268,7 +269,7 @@ function EarthGlobe({ consumeDragFrame }) {
 
         {/* Subtle Geometric Wireframe Geodesic Cage hugging Earth */}
         <mesh>
-          <icosahedronGeometry args={[EARTH_RADIUS + 0.008, 2]} />
+          <icosahedronGeometry args={[EARTH_RADIUS + 0.008, isCompact ? 1 : 2]} />
           <meshBasicMaterial
             color="#dc143c"
             wireframe
@@ -281,12 +282,12 @@ function EarthGlobe({ consumeDragFrame }) {
         <GujaratBeacon position={gujaratPosition} />
 
         {/* Live Data Transmission Arcs Across the World */}
-        <DataSharingArcs />
+        <DataSharingArcs isCompact={isCompact} />
       </group>
 
       {/* Atmospheric Crimson-Rim Fresnel Halo */}
       <mesh scale={1.065}>
-        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
+        <sphereGeometry args={[EARTH_RADIUS, isCompact ? 28 : 44, isCompact ? 28 : 44]} />
         <shaderMaterial
           vertexShader={atmosphereVertexShader}
           fragmentShader={atmosphereFragmentShader}
@@ -300,7 +301,7 @@ function EarthGlobe({ consumeDragFrame }) {
   );
 }
 
-function TourbillonCore({ pointer, consumeDragFrame, isDraggingNow, introPhase }) {
+function TourbillonCore({ pointer, consumeDragFrame, isDraggingNow, introPhase, isCompact = false }) {
   const groupRef = useRef(null);
   const ring1Ref = useRef(null);
   const ring2Ref = useRef(null);
@@ -356,7 +357,7 @@ function TourbillonCore({ pointer, consumeDragFrame, isDraggingNow, introPhase }
       <group ref={groupRef}>
         {/* Outer brushed titanium ring (generous gap from Earth) */}
         <mesh ref={ring1Ref} rotation={[0.45, 0.2, 0]}>
-          <torusGeometry args={[1.92, 0.044, 24, 128]} />
+          <torusGeometry args={[1.92, 0.044, isCompact ? 14 : 24, isCompact ? 64 : 112]} />
           <meshStandardMaterial
             color="#d8d8dc"
             metalness={0.96}
@@ -366,7 +367,7 @@ function TourbillonCore({ pointer, consumeDragFrame, isDraggingNow, introPhase }
 
         {/* Middle precision chrome ring */}
         <mesh ref={ring2Ref} rotation={[-0.6, 0.8, 0.3]}>
-          <torusGeometry args={[1.62, 0.032, 20, 110]} />
+          <torusGeometry args={[1.62, 0.032, isCompact ? 12 : 20, isCompact ? 56 : 96]} />
           <meshStandardMaterial
             color="#9e9ea6"
             metalness={0.92}
@@ -376,7 +377,7 @@ function TourbillonCore({ pointer, consumeDragFrame, isDraggingNow, introPhase }
 
         {/* Inner crimson-accented gimbal ring (clear radial gap around Earth 0.92) */}
         <mesh ref={ring3Ref} rotation={[1.1, -0.35, 0.5]}>
-          <torusGeometry args={[1.34, 0.022, 16, 96]} />
+          <torusGeometry args={[1.34, 0.022, isCompact ? 12 : 16, isCompact ? 52 : 84]} />
           <meshStandardMaterial
             color="#dc143c"
             metalness={0.78}
@@ -387,7 +388,7 @@ function TourbillonCore({ pointer, consumeDragFrame, isDraggingNow, introPhase }
         </mesh>
 
         {/* Larger Red Geometric Earth with Gujarat Dot & Data Arcs */}
-        <EarthGlobe consumeDragFrame={consumeDragFrame} />
+        <EarthGlobe consumeDragFrame={consumeDragFrame} isCompact={isCompact} />
       </group>
     </Float>
   );
@@ -402,49 +403,62 @@ export default function HeroScene3D({
   consumeDragFrame,
   isDraggingNow,
 }) {
+  const [envReady, setEnvReady] = useState(false);
+
+  // Defer 6-face cubemap Environment FBO until after initial WebGL mount so docking never hitches
+  useEffect(() => {
+    if (isCompact) return undefined;
+    const t = setTimeout(() => setEnvReady(true), 220);
+    return () => clearTimeout(t);
+  }, [isCompact]);
+
   return (
     <Canvas
-      dpr={isCompact ? [1, 1.25] : [1, 1.75]}
+      dpr={isCompact ? 1 : [1, 1.5]}
       frameloop={isVisible && active ? 'always' : 'demand'}
       camera={{ position: [0, 0, 6.15], fov: 42 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: !isCompact, alpha: true, powerPreference: 'high-performance' }}
       className="h-full w-full"
     >
       <ambientLight intensity={0.55} />
+      <hemisphereLight args={['#f8fafc', '#180c12', isCompact || !envReady ? 0.9 : 0.4]} />
       <directionalLight position={[4.5, 3.8, 4.5]} intensity={2.3} color="#ffffff" />
       <pointLight position={[-3.8, -2, 2.5]} intensity={3.2} color="#dc143c" />
       <pointLight position={[2.5, 3, -2]} intensity={1.5} color="#f8fafc" />
 
-      {/* Local procedural environment lighting — zero external HDR fetch */}
-      <Environment resolution={isCompact ? 32 : 64}>
-        <Lightformer
-          form="rect"
-          intensity={2.5}
-          color="#ffffff"
-          position={[0, 4, 3]}
-          scale={[6, 2, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.0}
-          color="#dc143c"
-          position={[-4, -1, 2]}
-          scale={[3, 4, 1]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={1.5}
-          color="#d4d4d8"
-          position={[3, 0, -3]}
-          scale={4}
-        />
-      </Environment>
+      {/* Studio cubemap reflections on desktop after first frame; mobile uses zero-FBO hemisphere lighting */}
+      {!isCompact && envReady && (
+        <Environment resolution={48}>
+          <Lightformer
+            form="rect"
+            intensity={2.5}
+            color="#ffffff"
+            position={[0, 4, 3]}
+            scale={[6, 2, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={2.0}
+            color="#dc143c"
+            position={[-4, -1, 2]}
+            scale={[3, 4, 1]}
+          />
+          <Lightformer
+            form="ring"
+            intensity={1.5}
+            color="#d4d4d8"
+            position={[3, 0, -3]}
+            scale={4}
+          />
+        </Environment>
+      )}
 
       <TourbillonCore
         pointer={pointer}
         consumeDragFrame={consumeDragFrame}
         isDraggingNow={isDraggingNow}
         introPhase={introPhase}
+        isCompact={isCompact}
       />
     </Canvas>
   );

@@ -4,13 +4,7 @@ import useReducedMotion from '@/hooks/useReducedMotion';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { supportsWebGL } from '@/utils/webgl';
 
-const canPreload3D =
-  typeof window !== 'undefined' &&
-  supportsWebGL() &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const heroScenePromise = canPreload3D ? import('./HeroScene3D') : null;
-const HeroScene3D = lazy(() => heroScenePromise || import('./HeroScene3D'));
+const HeroScene3D = lazy(() => import('./HeroScene3D'));
 
 class WebGLErrorBoundary extends Component {
   constructor(props) {
@@ -47,14 +41,9 @@ function CSSOrbitalFallback() {
         {/* Ring 3 (wide gap around Earth) */}
         <div className="absolute inset-10 rounded-full border border-white/20" />
 
-        {/* Centered Red Geometric Earth Globe with Gujarat Dot */}
-        <div className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[#dc143c]/60 bg-[#070508] shadow-[0_0_28px_rgba(220,20,60,0.28),inset_-10px_-10px_20px_rgba(0,0,0,0.85)] sm:h-28 sm:w-28">
-          <img
-            src="/textures/earth-map.png"
-            alt=""
-            className="h-full w-[220%] max-w-none -translate-x-[43%] object-cover opacity-95"
-          />
-          <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.12)_0%,transparent_52%,rgba(4,4,8,0.8)_100%)]" />
+        {/* Pure CSS 3D-shaded obsidian & crimson sphere fallback (no flat 2D image flash) */}
+        <div className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[#dc143c]/60 bg-[radial-gradient(circle_at_32%_28%,#4c0a1a_0%,#18050b_52%,#050306_100%)] shadow-[0_0_28px_rgba(220,20,60,0.28),inset_-10px_-10px_20px_rgba(0,0,0,0.85)] sm:h-28 sm:w-28">
+          <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.14)_0%,transparent_52%,rgba(4,4,8,0.8)_100%)]" />
         </div>
 
         {/* Axis crosshairs */}
@@ -71,6 +60,15 @@ export default function HeroVisual({ active = true, introPhase = 'done' }) {
   const isSmallScreen = useMediaQuery('(max-width: 767px)');
   const [webglReady] = useState(() => supportsWebGL());
   const [isDragging, setIsDragging] = useState(false);
+
+  // Silently prefetch HeroScene3D chunk during intro writing so it is cached before morphing/docking
+  useEffect(() => {
+    if (prefersReduced || !webglReady || introPhase !== 'writing') return undefined;
+    const t = setTimeout(() => {
+      import('./HeroScene3D');
+    }, 350);
+    return () => clearTimeout(t);
+  }, [prefersReduced, webglReady, introPhase]);
 
   const pointerRef = useRef({ x: 0, y: 0 });
   const dragStateRef = useRef({
