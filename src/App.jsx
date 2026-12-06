@@ -52,11 +52,12 @@ export default function App() {
     <>
       <Helmet>
         <html lang="en" />
-        <title>Harshil Antala — Full Stack Developer</title>
+        <title>Harshil Antala — MERN Stack &amp; Full Stack Developer Portfolio</title>
         <meta
           name="description"
-          content="Harshil Antala — Developer by profession. Creator by instinct. Portfolio exploring full-stack engineering across React, Node.js, Express.js, and MongoDB."
+          content="Portfolio of Harshil Antala, a MERN Stack and Full Stack Developer from India building React, Node.js, Express.js, and MongoDB applications including Fyno, Dwellio, and MoviGo."
         />
+        <link rel="canonical" href="https://harshilx.vercel.app/" />
       </Helmet>
 
       <Suspense fallback={null}>

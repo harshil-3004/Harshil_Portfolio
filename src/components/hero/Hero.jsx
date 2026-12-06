@@ -153,6 +153,9 @@ export default function Hero({ introPhase = 'done' }) {
             data-hero-reveal
             className="font-display text-[clamp(2.6rem,7vw,5.75rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[var(--color-white)]"
           >
+            <span className="sr-only">
+              Harshil Antala — MERN Stack and Full Stack Developer Portfolio:{' '}
+            </span>
             <span className="block chrome-gradient">{personal.heroHeadline}</span>
             <span className="mt-1 block text-white">
               I BUILD{' '}

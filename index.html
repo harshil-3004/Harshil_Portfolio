@@ -1,23 +1,221 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Harshil Antala — Full Stack Developer. Developer by profession. Creator by instinct." />
-    <meta property="og:title" content="Harshil Antala — Portfolio" />
-    <meta property="og:description" content="Developer by profession. Creator by instinct. Obsessed with turning ideas into experiences." />
-    <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <title>Harshil Antala — Portfolio</title>
-    <link rel="preload" as="image" href="/textures/earth-map.png" />
-    <link rel="preload" as="image" href="/textures/earth-bump.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Harshil Antala — MERN Stack &amp; Full Stack Developer Portfolio</title>
+  <meta name="description"
+    content="Portfolio of Harshil Antala, a MERN Stack and Full Stack Developer from India building React, Node.js, Express.js, and MongoDB applications including Fyno, Dwellio, and MoviGo." />
+  <meta name="keywords"
+    content="Harshil Antala, Harshil Antala Portfolio, Harshil Portfolio, Harshil Antala Developer, Harshil Antala Web Developer, Harshil Antala MERN Stack Developer, MERN Stack Developer Portfolio, Full Stack Developer Portfolio, React Developer Portfolio, Node.js Developer Portfolio, JavaScript Developer Portfolio, MongoDB Developer Portfolio, Frontend and Backend Developer, Fyno Expense Tracker, Dwellio Flatmate Management App, MoviGo, MovieGo Movie Booking Project" />
+  <meta name="author" content="Harshil Antala" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://harshilx.vercel.app/" />
+
+  <!-- Icons & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/og-image.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#080808" />
+
+  <!-- Open Graph / LinkedIn -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Harshil Antala Portfolio" />
+  <meta property="og:title" content="Harshil Antala — MERN Stack &amp; Full Stack Developer Portfolio" />
+  <meta property="og:description"
+    content="Full Stack &amp; MERN Stack Developer specializing in React, Node.js, Express.js, and MongoDB. Explore Fyno, Dwellio, MoviGo, and my engineering journey." />
+  <meta property="og:url" content="https://harshilx.vercel.app/" />
+  <meta property="og:image" content="https://harshilx.vercel.app/og-image.png" />
+  <meta property="og:image:secure_url" content="https://harshilx.vercel.app/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Harshil Antala — Full Stack &amp; MERN Stack Developer Portfolio preview" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Harshil Antala — MERN Stack &amp; Full Stack Developer Portfolio" />
+  <meta name="twitter:description"
+    content="MERN Stack &amp; Full Stack Developer building React, Node.js, Express.js, and MongoDB applications including Fyno, Dwellio, and MoviGo." />
+  <meta name="twitter:image" content="https://harshilx.vercel.app/og-image.png" />
+  <meta name="twitter:image:alt" content="Harshil Antala — Full Stack &amp; MERN Stack Developer Portfolio preview" />
+
+  <!-- Critical above-the-fold texture preloads & fonts -->
+  <link rel="preload" as="image" href="/textures/earth-map.png" />
+  <link rel="preload" as="image" href="/textures/earth-bump.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Structured Data (Schema.org JSON-LD) -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://harshilx.vercel.app/#person",
+            "name": "Harshil Antala",
+            "url": "https://harshilx.vercel.app/",
+            "image": "https://harshilx.vercel.app/og-image.png",
+            "jobTitle": "MERN Stack Developer",
+            "description": "Harshil Antala is a MERN Stack Developer and Full Stack Developer from India building web and mobile applications with React, React Native, Node.js, Express.js, and MongoDB.",
+            "email": "mailto:harshilantala636@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Ahmedabad",
+              "addressRegion": "Gujarat",
+              "addressCountry": "IN"
+            },
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "SAL Engineering & Technical Institute"
+            },
+            "sameAs": [
+              "https://github.com/harshil-3004",
+              "https://www.linkedin.com/in/harshil-antala-92927a332"
+            ],
+            "knowsAbout": [
+              "MERN Stack",
+              "Full Stack Development",
+              "React.js",
+              "React Native",
+              "Node.js",
+              "Express.js",
+              "MongoDB",
+              "JavaScript",
+              "RESTful APIs",
+              "Socket.io",
+              "Tailwind CSS",
+              "Frontend and Backend Development"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://harshilx.vercel.app/#website",
+            "name": "Harshil Antala Portfolio",
+            "alternateName": [
+              "Harshil Antala — MERN Stack Developer",
+              "Harshil Portfolio"
+            ],
+            "url": "https://harshilx.vercel.app/",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://harshilx.vercel.app/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://harshilx.vercel.app/#profilepage",
+            "url": "https://harshilx.vercel.app/",
+            "name": "Harshil Antala — MERN Stack & Full Stack Developer Portfolio",
+            "isPartOf": {
+              "@id": "https://harshilx.vercel.app/#website"
+            },
+            "about": {
+              "@id": "https://harshilx.vercel.app/#person"
+            },
+            "mainEntity": {
+              "@id": "https://harshilx.vercel.app/#person"
+            }
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://harshilx.vercel.app/#projects",
+            "name": "Featured Software Projects by Harshil Antala",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Fyno — AI-Powered Expense Tracker & Personal Finance Companion",
+                  "applicationCategory": "FinanceApplication",
+                  "operatingSystem": "Android, iOS",
+                  "description": "Full-stack personal finance and expense tracker mobile app featuring conversational AI expense logging with Google Gemini, React Native, Node.js, Express.js, and MongoDB Atlas.",
+                  "url": "https://github.com/harshil-3004/fyno-expense-manager",
+                  "author": {
+                    "@id": "https://harshilx.vercel.app/#person"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Dwellio — Flatmate & Shared Household Management App",
+                  "applicationCategory": "LifestyleApplication",
+                  "operatingSystem": "Web, PWA",
+                  "description": "Installable Progressive Web App for flatmates and shared households to track rent, utility bills, shared expenses, meals, and roommate logistics using React, Node.js, Express.js, and MongoDB.",
+                  "url": "https://github.com/harshil-3004/Dwellio",
+                  "author": {
+                    "@id": "https://harshilx.vercel.app/#person"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "MoviGo — Full-Stack MERN Movie Ticket Booking Platform",
+                  "applicationCategory": "EntertainmentApplication",
+                  "operatingSystem": "Web",
+                  "description": "Full-stack MERN cinema and movie ticket booking platform with real-time Socket.io seat locking, QR-code entry verification, PDF receipts, loyalty rewards, and an admin console.",
+                  "url": "https://movigolive.vercel.app",
+                  "sameAs": "https://github.com/harshil-3004/MoviGo",
+                  "author": {
+                    "@id": "https://harshilx.vercel.app/#person"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "item": {
+                  "@type": "CreativeWork",
+                  "name": "Qx-Shooz — Responsive Footwear Storefront",
+                  "description": "Responsive sneaker and footwear e-commerce web application built with React, Vite, React Router, and Swiper.js.",
+                  "url": "https://github.com/harshil-3004/Qx-Shooz",
+                  "author": {
+                    "@id": "https://harshilx.vercel.app/#person"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <noscript>
+    <main
+      style="max-width: 760px; margin: 48px auto; padding: 24px; color: #f4ede2; font-family: system-ui, sans-serif;">
+      <h1>Harshil Antala — MERN Stack &amp; Full Stack Developer</h1>
+      <p>
+        Full Stack and MERN Stack Developer from India specializing in React.js, React Native,
+        Node.js, Express.js, JavaScript, and MongoDB.
+      </p>
+      <h2>Featured Projects</h2>
+      <ul>
+        <li><strong>Fyno</strong> — AI-powered personal finance and expense tracker app.</li>
+        <li><strong>Dwellio</strong> — Flatmate management app and shared household expense PWA.</li>
+        <li><strong>MoviGo</strong> — Full-stack MERN movie ticket booking platform with Socket.io real-time seat
+          locking (<a href="https://movigolive.vercel.app" style="color: #dc143c;">Live Demo</a>).</li>
+        <li><strong>Qx-Shooz</strong> — Responsive React footwear e-commerce storefront.</li>
+      </ul>
+    </main>
+  </noscript>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>

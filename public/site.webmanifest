@@ -1,0 +1,21 @@
+{
+  "name": "Harshil Antala — Portfolio",
+  "short_name": "Harshil Antala",
+  "description": "Portfolio of Harshil Antala — MERN Stack & Full Stack Developer building web and mobile applications with React, Node.js, Express.js, and MongoDB.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}
